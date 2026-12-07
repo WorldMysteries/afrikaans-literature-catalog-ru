@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог африкаансской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">6 разделов · 24 авторов · 28 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог африкаансской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы Южной Африки от первых поэтов Первого языкового движения до современной прозы, великие писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#af-first-poets">Раздел I: Первые поэты и рождение литературного языка</a>
+        <a href="#af-novel">Раздел II: Роман и фермерская проза</a>
+        <a href="#af-dertigers">Раздел III: Поколение тридцатых: философская лирика</a>
+        <a href="#af-sestigers">Раздел IV: Шестидесятники: бунт против цензуры и апартеида</a>
+        <a href="#af-late-apartheid">Раздел V: Поздний апартеид и переходный период</a>
+        <a href="#af-new-generation">Раздел VI: Новое поколение</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="af-first-poets">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · 1905–1925 годы</p>
+          <h2 class="section-title">Первые поэты и рождение литературного языка</h2>
+          <p class="section-desc">Поэзия и проза эпохи Первого языкового движения: пейзаж вельда, память о Бурской войне и гимн нового государства.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-eugene-marais">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Эжен Марэ</h3>
+                  <p class="author-role">Поэт, натуралист и журналист · <span class="tabular">1871–1936</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Соединил поэзию и наблюдения за природой, став одним из основателей литературы на африкаанс.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-winternag">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.01</span>
+                    <a class="work-link" href="./works/eugene-marais-winternag.html">Зимняя ночь</a>
+                    <span class="work-meta">1905 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Знаменитое стихотворение о холодной ночи в вельде, где человек и природа смотрят на звёзды в тишине.</p>
+                </li>
+                <li class="work-item" id="work-die-siel-van-die-mier">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.02</span>
+                    <a class="work-link" href="./works/eugene-marais-die-siel-van-die-mier.html">Душа термита</a>
+                    <span class="work-meta">1925 · Научное эссе</span>
+                  </div>
+                  <p class="work-summary">Наблюдения за жизнью термитника как единого организма, рассказанные в художественной манере.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-celliers">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ян Ф. Э. Селлирс</h3>
+                  <p class="author-role">Поэт и педагог · <span class="tabular">1865–1940</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из первых авторов, писавших стихи на африкаанс.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-vlakte">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.03</span>
+                    <a class="work-link" href="./works/celliers-die-vlakte.html">Равнина</a>
+                    <span class="work-meta">1908 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи о бурской земле, вере и труде, ставшие классикой ранней африканской поэзии.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-leipoldt">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">К. Луис Лейпольдт</h3>
+                  <p class="author-role">Поэт, врач и гастроном · <span class="tabular">1880–1947</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Врач, журналист и писатель, чья поэзия соединяла сатиру и лирику.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-oom-gert-vertel">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.04</span>
+                    <a class="work-link" href="./works/leipoldt-oom-gert-vertel.html">Дядя Герт рассказывает</a>
+                    <span class="work-meta">1911 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи в форме рассказов старого фермера о жизни, любви и войне.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-totius">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Тотиус (Якобус Даниэль дю Тойт)</h3>
+                  <p class="author-role">Богослов и поэт · <span class="tabular">1877–1953</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Профессор теологии, переведший на африкаанс Псалмы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-trekkerswee">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.05</span>
+                    <a class="work-link" href="./works/totius-trekkerswee.html">Скорбь переселенцев</a>
+                    <span class="work-meta">1915 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Скорбная поэма о женщинах и детях, погибших в британских лагерях во время Бурской войны.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-langenhoven">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">К. Й. Лангенховен</h3>
+                  <p class="author-role">Поэт, драматург и политик · <span class="tabular">1873–1932</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых популярных авторов своего времени, мастер сатирического рассказа.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-stem">
+                  <div class="work-row">
+                    <span class="work-code">АФ-01.06</span>
+                    <a class="work-link" href="./works/langenhoven-die-stem.html">Зов Южной Африки</a>
+                    <span class="work-meta">1918 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Патриотический гимн с описанием гор, морей и равнин страны, позднее ставший национальным гимном ЮАР.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="af-novel">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · 1924–1935 годы</p>
+          <h2 class="section-title">Роман и фермерская проза</h2>
+          <p class="section-desc">Первые романы на африкаанс: жизнь фермеров, сельские нравы и борьба человека с природой.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-van-bruggen">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Йохем ван Брюгген</h3>
+                  <p class="author-role">Писатель и педагог · <span class="tabular">1881–1957</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор героев, воплощавших простую крестьянскую мудрость.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ampie">
+                  <div class="work-row">
+                    <span class="work-code">АФ-02.01</span>
+                    <a class="work-link" href="./works/van-bruggen-ampie.html">Ампи</a>
+                    <span class="work-meta">1924 · Роман</span>
+                  </div>
+                  <p class="work-summary">История юноши Ампи, выросшего на ферме и столкнувшегося с суровой жизнью и меняющимся временем.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-dfmalherbe">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Д. Ф. Мальерб</h3>
+                  <p class="author-role">Писатель, профессор и педагог · <span class="tabular">1881–1969</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор исторических и сельских романов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-meulenaar">
+                  <div class="work-row">
+                    <span class="work-code">АФ-02.02</span>
+                    <a class="work-link" href="./works/dfmalherbe-die-meulenaar.html">Мельник</a>
+                    <span class="work-meta">1926 · Роман</span>
+                  </div>
+                  <p class="work-summary">Драма сельской семьи, где труд на мельнице становится символом памяти, потери и надежды.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-van-den-heever">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">К. М. ван ден Хевер</h3>
+                  <p class="author-role">Романист и поэт · <span class="tabular">1902–1957</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из создателей жанра романа на африкаанс.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-somer">
+                  <div class="work-row">
+                    <span class="work-code">АФ-02.03</span>
+                    <a class="work-link" href="./works/van-den-heever-somer.html">Лето</a>
+                    <span class="work-meta">1935 · Роман</span>
+                  </div>
+                  <p class="work-summary">История молодой женщины, выросшей на ферме и вынужденной выбирать между долгом и страстью.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="af-dertigers">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1937–1949 годы</p>
+          <h2 class="section-title">Поколение тридцатых: философская лирика</h2>
+          <p class="section-desc">Поэты, обновившие африкаанс, придав ему философскую глубину и сложную образность.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-nwp-van-wyk-louw">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Н. П. ван Вик Лоув</h3>
+                  <p class="author-role">Поэт, драматург и критик · <span class="tabular">1906–1970</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Крупнейший поэт африкаанс XX века.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-halwe-kring">
+                  <div class="work-row">
+                    <span class="work-code">АФ-03.01</span>
+                    <a class="work-link" href="./works/nwp-van-wyk-louw-die-halwe-kring.html">Неполный круг</a>
+                    <span class="work-meta">1937 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Первый сборник, раскрывающий тему поиска смысла и единства человеческого духа.</p>
+                </li>
+                <li class="work-item" id="work-raka">
+                  <div class="work-row">
+                    <span class="work-code">АФ-03.02</span>
+                    <a class="work-link" href="./works/nwp-van-wyk-louw-raka.html">Рака</a>
+                    <span class="work-meta">1941 · Эпическая поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о существе, воплощающем стихийные силы жизни, и о противостоянии добра и зла.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-weg-louw">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">В. Э. Г. Лоув</h3>
+                  <p class="author-role">Поэт и критик · <span class="tabular">1913–2010</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Брат Н. П. ван Вика Лоува, мастер чувственной лирики.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-ryke-dwaas">
+                  <div class="work-row">
+                    <span class="work-code">АФ-03.03</span>
+                    <a class="work-link" href="./works/weg-louw-die-ryke-dwaas.html">Богатый безумец</a>
+                    <span class="work-meta">1942 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи, исследующие любовь, страсть и бунт человеческого сердца.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-eybers">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Элизабет Эйберс</h3>
+                  <p class="author-role">Поэтесса · <span class="tabular">1915–2007</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Одна из первых женщин в африканской поэзии, получившая широкое признание.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-stil-avontuur">
+                  <div class="work-row">
+                    <span class="work-code">АФ-03.04</span>
+                    <a class="work-link" href="./works/eybers-die-stil-avontuur.html">Тихое приключение</a>
+                    <span class="work-meta">1939 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Первый сборник поэтессы: тонкая лирика о любви, одиночестве и повседневности.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-opperman">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Д. Й. Опперман</h3>
+                  <p class="author-role">Поэт и профессор · <span class="tabular">1914–1985</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор монументальных поэм, соединивших мифологию и личный опыт.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-joernaal-van-jorik">
+                  <div class="work-row">
+                    <span class="work-code">АФ-03.05</span>
+                    <a class="work-link" href="./works/opperman-joernaal-van-jorik.html">Дневник Йорика</a>
+                    <span class="work-meta">1949 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Лирико-философская поэма-дневник, переплетающая мотивы любви, смерти и природы.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="af-sestigers">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1962–1979 годы</p>
+          <h2 class="section-title">Шестидесятники: бунт против цензуры и апартеида</h2>
+          <p class="section-desc">Поколение, отвергшее мораль общества и переосмыслившее язык, форму и политику.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-etienne-leroux">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Этьен Леру</h3>
+                  <p class="author-role">Романист · <span class="tabular">1922–1989</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор метафорической прозы, соединившей миф и сатиру.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-sewe-dae-by-die-silbersteins">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.01</span>
+                    <a class="work-link" href="./works/etienne-leroux-sewe-dae-by-die-silbersteins.html">Семь дней у Зильберштейнов</a>
+                    <span class="work-meta">1962 · Роман</span>
+                  </div>
+                  <p class="work-summary">Фантастическая сатира на буржуазное общество, где герой оказывается среди хозяев поместья, живущих по странным ритуалам.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ingrid-jonker">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ингрид Йонкер</h3>
+                  <p class="author-role">Поэтесса · <span class="tabular">1933–1965</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор стихов, ставших символом протеста против апартеида.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-rook-en-oker">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.02</span>
+                    <a class="work-link" href="./works/ingrid-jonker-rook-en-oker.html">Дым и охра</a>
+                    <span class="work-meta">1963 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Лирический сборник о любви, одиночестве и несправедливости.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-breytenbach">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Брейтен Брейтенбах</h3>
+                  <p class="author-role">Поэт, художник и политический деятель · <span class="tabular">род. 1939</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Бывший политзаключённый, обличавший режим апартеида.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-die-ysterkoei-moet-sweet">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.03</span>
+                    <a class="work-link" href="./works/breytenbach-die-ysterkoei-moet-sweet.html">Железная корова должна потеть</a>
+                    <span class="work-meta">1964 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Дебют поэта, полный метафор и дерзкой образности.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-andre-brink">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Андре Бринк</h3>
+                  <p class="author-role">Романист и литературовед · <span class="tabular">1935–2015</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Автор первой книги на африкаанс, запрещённой цензурой.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kennis-van-die-aand">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.04</span>
+                    <a class="work-link" href="./works/andre-brink-kennis-van-die-aand.html">Знание ночи</a>
+                    <span class="work-meta">1973 · Роман</span>
+                  </div>
+                  <p class="work-summary">История любви цветного актёра и белой женщины, закончившаяся трагедией на фоне расовых законов.</p>
+                </li>
+                <li class="work-item" id="work-n-droe-wit-seisoen">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.05</span>
+                    <a class="work-link" href="./works/andre-brink-n-droe-wit-seisoen.html">Сухой белый сезон</a>
+                    <span class="work-meta">1979 · Роман</span>
+                  </div>
+                  <p class="work-summary">Школьный учитель Бен Дю Туа расследует смерть чернокожего знакомого и сталкивается с системой.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-elsa-joubert">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Эльза Жубер</h3>
+                  <p class="author-role">Писательница и путешественница · <span class="tabular">1922–2020</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор прозы, рассказывающей о судьбах чернокожих женщин.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-poppie-nongena">
+                  <div class="work-row">
+                    <span class="work-code">АФ-04.06</span>
+                    <a class="work-link" href="./works/elsa-joubert-poppie-nongena.html">Странствия Поппи Нонгены</a>
+                    <span class="work-meta">1978 · Роман-свидетельство</span>
+                  </div>
+                  <p class="work-summary">Жизнь чернокожей женщины Поппи в годы апартеида: переезды, потери и стойкость.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="af-late-apartheid">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1986–2004 годы</p>
+          <h2 class="section-title">Поздний апартеид и переходный период</h2>
+          <p class="section-desc">Книги, осмысляющие вину, память и новую Южную Африку.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-karel-schoeman">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карел Схоман</h3>
+                  <p class="author-role">Романист и историк · <span class="tabular">1939–2017</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор глубоких исторических романов о закате империй и судьбах людей.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-stemme">
+                  <div class="work-row">
+                    <span class="work-code">АФ-05.01</span>
+                    <a class="work-link" href="./works/karel-schoeman-stemme.html">Голоса</a>
+                    <span class="work-meta">1993 · Роман</span>
+                  </div>
+                  <p class="work-summary">Рассказ о женщине, потерявшей место в новом обществе после смены эпох.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-etienne-van-heerden">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Этьен ван Хеерден</h3>
+                  <p class="author-role">Романист и профессор · <span class="tabular">род. 1954</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор семейных саг о жизни африканерского Кару.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-toorberg">
+                  <div class="work-row">
+                    <span class="work-code">АФ-05.02</span>
+                    <a class="work-link" href="./works/etienne-van-heerden-toorberg.html">Тоорберг</a>
+                    <span class="work-meta">1986 · Роман</span>
+                  </div>
+                  <p class="work-summary">Хроника семьи, живущей на ферме в Кару, где встречаются реальность, мифы и призраки.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-marlene-van-niekerk">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Марлен ван Никерк</h3>
+                  <p class="author-role">Писательница и философ · <span class="tabular">род. 1954</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Одна из самых известных современных авторов африкаанс.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-triomf">
+                  <div class="work-row">
+                    <span class="work-code">АФ-05.03</span>
+                    <a class="work-link" href="./works/marlene-van-niekerk-triomf.html">Триумф</a>
+                    <span class="work-meta">1994 · Роман</span>
+                  </div>
+                  <p class="work-summary">Семья белых бедняков живёт в предместье Йоханнесбурга на месте разрушенного чёрного района.</p>
+                </li>
+                <li class="work-item" id="work-agaat">
+                  <div class="work-row">
+                    <span class="work-code">АФ-05.04</span>
+                    <a class="work-link" href="./works/marlene-van-niekerk-agaat.html">Агаат</a>
+                    <span class="work-meta">2004 · Роман</span>
+                  </div>
+                  <p class="work-summary">Умирающая хозяйка фермы вспоминает свою сложную связь с чернокожей служанкой Агаат.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-antjie-krog">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Антьи Крог</h3>
+                  <p class="author-role">Поэтесса и журналистка · <span class="tabular">род. 1952</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор лирики, отражающей судьбу афроафриканской культуры.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-lady-anne">
+                  <div class="work-row">
+                    <span class="work-code">АФ-05.05</span>
+                    <a class="work-link" href="./works/antjie-krog-lady-anne.html">Леди Анна</a>
+                    <span class="work-meta">1989 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Поэтический цикл о Леди Энн Барнард и её письмах, связывающий прошлое и настоящее страны.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="af-new-generation">
+        <div class="section-header">
+          <p class="section-kicker">Раздел VI · 2000–2014 годы</p>
+          <h2 class="section-title">Новое поколение</h2>
+          <p class="section-desc">Детектив, психологический роман и историческая проза нового века.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-deon-meyer">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Деон Мейер</h3>
+                  <p class="author-role">Автор детективов и триллеров · <span class="tabular">род. 1958</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых читаемых южноафриканских писателей.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-orion">
+                  <div class="work-row">
+                    <span class="work-code">АФ-06.01</span>
+                    <a class="work-link" href="./works/deon-meyer-orion.html">Орион</a>
+                    <span class="work-meta">2000 · Триллер</span>
+                  </div>
+                  <p class="work-summary">Расследование убийства, в котором переплетаются политика, наёмники и личные драмы.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ingrid-winterbach">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ингрид Винтербах</h3>
+                  <p class="author-role">Писательница и художница · <span class="tabular">род. 1948</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор психологической прозы с тонкой иронией.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-niggie">
+                  <div class="work-row">
+                    <span class="work-code">АФ-06.02</span>
+                    <a class="work-link" href="./works/ingrid-winterbach-niggie.html">Кузина</a>
+                    <span class="work-meta">2002 · Роман</span>
+                  </div>
+                  <p class="work-summary">Героиня переживает утрату и вспоминает близких людей, пытаясь найти новую опору.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-willem-anker">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Виллем Анкер</h3>
+                  <p class="author-role">Романист · <span class="tabular">род. 1982</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель нового поколения, переосмысляющий историю.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-buys">
+                  <div class="work-row">
+                    <span class="work-code">АФ-06.03</span>
+                    <a class="work-link" href="./works/willem-anker-buys.html">Бёйс</a>
+                    <span class="work-meta">2014 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">История Коэнраада де Бёйса — исследователя и авантюриста, ставшего вождём на границе колонии.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание африкаансской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
